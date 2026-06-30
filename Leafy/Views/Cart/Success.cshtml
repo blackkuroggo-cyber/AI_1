@@ -1,0 +1,107 @@
+@model Leafy.Models.Order
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<section class="section" style="padding-top:3rem;">
+    <div class="container text-center" style="max-width: 650px;">
+        <!-- Success icon and header -->
+        <div style="font-size: 5.5rem; color: var(--primary); margin-bottom: 1rem; animation: pulse 2s infinite;">
+            🎉
+        </div>
+        <h1 style="font-weight: 800; font-size: 2.2rem; color: var(--primary-dark); margin-bottom: 0.5rem;">Đặt hàng thành công!</h1>
+        <p class="text-muted" style="font-size: 1.05rem;">Cảm ơn bạn đã lựa chọn mua sắm cây cảnh tại Leafy 🌿. Đơn hàng của bạn đã được tiếp nhận và đang xử lý.</p>
+
+        <!-- =================================================================================
+             TODO: THÀNH VIÊN 3 - Hiển thị thông tin hóa đơn động từ Database.
+             Dưới đây là phần khung giao diện HTML mẫu.
+             ================================================================================= -->
+
+        <div class="my-4 text-start" style="background: var(--bg-white); border-radius: var(--radius-xl); border: 1px solid var(--border-light); padding: 2rem; box-shadow: var(--shadow-sm);">
+            <h4 style="font-weight: 700; font-size: 1.15rem; color: var(--text-dark); margin-bottom: 1.2rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.8rem;">
+                📋 Thông tin đơn hàng
+            </h4>
+            
+            <div class="row mb-2" style="font-size: 0.95rem;">
+                <div class="col-sm-5 text-muted">Mã đơn hàng:</div>
+                <div class="col-sm-7" style="font-weight: 700; color: var(--primary-dark);">@Model.OrderCode</div>
+            </div>
+            
+            <div class="row mb-2" style="font-size: 0.95rem;">
+                <div class="col-sm-5 text-muted">Người nhận hàng:</div>
+                <div class="col-sm-7" style="font-weight: 600;">@Model.ReceiverName</div>
+            </div>
+
+            <div class="row mb-2" style="font-size: 0.95rem;">
+                <div class="col-sm-5 text-muted">Số điện thoại:</div>
+                <div class="col-sm-7">@Model.PhoneNumber</div>
+            </div>
+
+            <div class="row mb-3" style="font-size: 0.95rem;">
+                <div class="col-sm-5 text-muted">Địa chỉ nhận hàng:</div>
+                <div class="col-sm-7" style="line-height:1.4;">@Model.ShippingAddress</div>
+            </div>
+
+            <div class="row mb-3" style="font-size: 0.95rem;">
+                <div class="col-sm-5 text-muted">Phương thức thanh toán:</div>
+                <div class="col-sm-7">
+                    <span class="badge bg-light text-dark" style="border: 1px solid var(--border-light); padding: 0.4rem 0.6rem; font-weight: 600;">
+                        @(Model.PaymentMethod == "COD" ? "💵 Tiền mặt khi nhận hàng (COD)" : "💳 Chuyển khoản trực tuyến")
+                    </span>
+                </div>
+            </div>
+
+            <h5 style="font-weight: 700; font-size: 1rem; color: var(--text-dark); margin-top: 1.5rem; margin-bottom: 1rem;">
+                📦 Sản phẩm đã đặt
+            </h5>
+
+            @if (Model.OrderDetails != null)
+            {
+                <div style="border-top: 1px solid var(--border-light); padding-top: 0.5rem;">
+                    @foreach (var detail in Model.OrderDetails)
+                    {
+                        var price = detail.DiscountPrice ?? detail.UnitPrice;
+                        <div class="d-flex justify-content-between align-items-center mb-2" style="font-size: 0.92rem;">
+                            <span class="text-secondary">🌱 @detail.ProductVariant?.Product?.Name (x@detail.Quantity)</span>
+                            <span style="font-weight: 600;">@string.Format("{0:N0}₫", price * detail.Quantity)</span>
+                        </div>
+                    }
+                </div>
+            }
+
+            <hr style="border-top: 1px dashed var(--border-light); margin: 1.2rem 0;" />
+
+            <div class="d-flex justify-content-between mb-2" style="font-size: 0.9rem; color: var(--text-secondary);">
+                <span>Tiền hàng</span>
+                <span>@string.Format("{0:N0}₫", Model.TotalAmount)</span>
+            </div>
+            @if (Model.DiscountAmount > 0)
+            {
+                <div class="d-flex justify-content-between mb-2" style="font-size: 0.9rem; color: var(--primary);">
+                    <span>Giảm giá</span>
+                    <span>-@string.Format("{0:N0}₫", Model.DiscountAmount)</span>
+                </div>
+            }
+            <div class="d-flex justify-content-between mb-3" style="font-size: 0.9rem; color: var(--text-secondary);">
+                <span>Phí vận chuyển</span>
+                <span>@string.Format("{0:N0}₫", Model.ShippingFee)</span>
+            </div>
+
+            <div class="d-flex justify-content-between" style="border-top: 1px solid var(--border-light); padding-top: 0.8rem;">
+                <span style="font-weight: 700; color: var(--text-dark); font-size:1.05rem;">Tổng thanh toán</span>
+                <span style="font-size: 1.3rem; font-weight: 800; color: var(--primary);">
+                    @string.Format("{0:N0}₫", Model.TotalAmount - Model.DiscountAmount + Model.ShippingFee)
+                </span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 justify-content-center mt-4">
+            <a asp-controller="Home" asp-action="Index" class="btn-leafy btn-primary btn-lg">
+                <i class="fas fa-home me-1"></i> Về trang chủ
+            </a>
+            <a asp-controller="Home" asp-action="Products" class="btn-leafy btn-outline btn-lg">
+                Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</section>

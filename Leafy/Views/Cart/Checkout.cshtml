@@ -1,0 +1,167 @@
+@{
+    ViewData["Title"] = "Thanh toán";
+    var cart = ViewBag.Cart as Leafy.Models.Cart;
+    var addresses = ViewBag.Addresses as List<Leafy.Models.UserAddress> ?? new List<Leafy.Models.UserAddress>();
+    var user = ViewBag.User as Leafy.Models.ApplicationUser;
+
+    decimal total = 0;
+    if (cart?.CartItems != null)
+    {
+        foreach (var item in cart.CartItems)
+        {
+            var price = item.ProductVariant?.DiscountPrice ?? item.ProductVariant?.Price ?? 0;
+            total += price * item.Quantity;
+        }
+    }
+    decimal shippingFee = total >= 300000 ? 0 : 30000;
+}
+
+<section class="section" style="padding-top:2.5rem;">
+    <div class="container">
+        <h1 class="mb-4" style="font-weight: 800; font-size: 2.2rem; color: var(--primary-dark);">💳 Thanh toán đơn hàng</h1>
+
+        <!-- =================================================================================
+             TODO: THÀNH VIÊN 3 - Gắn API/JS để áp dụng Coupon mã giảm giá thực tế và lấy địa chỉ mặc định của người dùng.
+             Dưới đây là phần khung giao diện HTML mẫu.
+             ================================================================================= -->
+
+        <form asp-controller="Cart" asp-action="PlaceOrder" method="post">
+            <div class="row">
+                <!-- Shipping Info Form -->
+                <div class="col-lg-7 mb-4">
+                    <div style="background: var(--bg-white); border-radius: var(--radius-xl); padding: 2rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+                        <h4 style="font-weight: 800; font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--text-dark); display:flex; align-items:center;">
+                            <span style="background: var(--primary-light); color: var(--primary-dark); width: 28px; height: 28px; border-radius: 50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.9rem; margin-right:0.6rem;">1</span>
+                            Thông tin nhận hàng
+                        </h4>
+
+                        <!-- Mẫu địa chỉ đã lưu -->
+                        @if (addresses.Any())
+                        {
+                            <div class="mb-3" style="border-radius: var(--radius-md); border: 1px solid var(--primary-light); background: var(--accent-light); padding: 1rem;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong><i class="fas fa-map-marker-alt text-success me-1"></i> Địa chỉ mặc định</strong>
+                                    <span class="badge bg-success" style="font-size:0.75rem;">Mặc định</span>
+                                </div>
+                                <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+                                    <strong>Người nhận:</strong> @addresses.First().ReceiverName <br />
+                                    <strong>Số điện thoại:</strong> @addresses.First().PhoneNumber <br />
+                                    <strong>Địa chỉ:</strong> @addresses.First().Street, @addresses.First().Ward, @addresses.First().District, @addresses.First().Province
+                                </p>
+                            </div>
+                        }
+
+                        <div class="form-group mb-3">
+                            <label for="ReceiverName" style="font-size:0.9rem; font-weight:600; color:var(--text-dark); margin-bottom:0.4rem;">Họ tên người nhận</label>
+                            <input type="text" class="form-input" id="ReceiverName" name="ReceiverName" value="@(addresses.FirstOrDefault()?.ReceiverName ?? user?.FullName)" required placeholder="Nhập tên người nhận" />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="PhoneNumber" style="font-size:0.9rem; font-weight:600; color:var(--text-dark); margin-bottom:0.4rem;">Số điện thoại</label>
+                            <input type="tel" class="form-input" id="PhoneNumber" name="PhoneNumber" value="@(addresses.FirstOrDefault()?.PhoneNumber ?? user?.PhoneNumber)" required placeholder="Nhập số điện thoại nhận hàng" />
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="ShippingAddress" style="font-size:0.9rem; font-weight:600; color:var(--text-dark); margin-bottom:0.4rem;">Địa chỉ giao hàng chi tiết</label>
+                            @{
+                                var defaultAddr = addresses.FirstOrDefault();
+                                var fullAddrString = defaultAddr != null 
+                                    ? $"{defaultAddr.Street}, {defaultAddr.Ward}, {defaultAddr.District}, {defaultAddr.Province}" 
+                                    : "";
+                            }
+                            <textarea class="form-input" id="ShippingAddress" name="ShippingAddress" rows="3" required placeholder="Số nhà, Tên đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố">@fullAddrString</textarea>
+                        </div>
+
+                        <h4 style="font-weight: 800; font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--text-dark); display:flex; align-items:center;">
+                            <span style="background: var(--primary-light); color: var(--primary-dark); width: 28px; height: 28px; border-radius: 50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.9rem; margin-right:0.6rem;">2</span>
+                            Phương thức thanh toán
+                        </h4>
+                        
+                        <div class="mb-3">
+                            <div class="form-check p-3 mb-2" style="border: 1px solid var(--border-light); border-radius: var(--radius-md); display:flex; align-items:center;">
+                                <input class="form-check-input ms-0 me-3" type="radio" name="PaymentMethod" id="payCod" value="COD" checked>
+                                <label class="form-check-label w-100" for="payCod" style="font-weight:600; cursor:pointer;">
+                                    💵 Thanh toán khi giao hàng (COD)
+                                    <span class="d-block text-muted" style="font-weight:normal; font-size:0.82rem; margin-top:0.15rem;">Thanh toán bằng tiền mặt khi nhận hàng.</span>
+                                </label>
+                            </div>
+                            <div class="form-check p-3" style="border: 1px solid var(--border-light); border-radius: var(--radius-md); display:flex; align-items:center;">
+                                <input class="form-check-input ms-0 me-3" type="radio" name="PaymentMethod" id="payOnline" value="Online">
+                                <label class="form-check-label w-100" for="payOnline" style="font-weight:600; cursor:pointer;">
+                                    💳 Thanh toán trực tuyến VNPay / Thẻ ATM
+                                    <span class="d-block text-muted" style="font-weight:normal; font-size:0.82rem; margin-top:0.15rem;">Cổng thanh toán bảo mật, chuyển khoản quét mã QR.</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order summary sidebar -->
+                <div class="col-lg-5">
+                    <div style="background: var(--bg-white); border-radius: var(--radius-xl); padding: 1.8rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;">
+                        <h4 style="font-weight: 800; font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--text-dark);">Hóa đơn của bạn</h4>
+
+                        @if (cart?.CartItems != null)
+                        {
+                            <div class="mb-3" style="max-height: 250px; overflow-y: auto;">
+                                @foreach (var item in cart.CartItems)
+                                {
+                                    var price = item.ProductVariant?.DiscountPrice ?? item.ProductVariant?.Price ?? 0;
+                                    <div class="d-flex align-items-center mb-3 justify-content-between">
+                                        <div class="d-flex align-items-center">
+                                            <span style="font-size: 1.8rem; margin-right: 0.8rem;">🌿</span>
+                                            <div>
+                                                <h6 style="font-size:0.92rem; font-weight:700; margin:0; color:var(--text-dark);">@item.ProductVariant?.Product?.Name</h6>
+                                                <small class="text-muted">SL: @item.Quantity x @string.Format("{0:N0}₫", price)</small>
+                                            </div>
+                                        </div>
+                                        <span style="font-weight: 700; font-size:0.95rem; color:var(--text-dark);">@string.Format("{0:N0}₫", price * item.Quantity)</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <hr style="border-top: 1px dashed var(--border-light);" />
+
+                        <!-- Mã giảm giá -->
+                        <div class="form-group mb-3">
+                            <label style="font-size:0.88rem; font-weight:600; color:var(--text-dark); margin-bottom:0.4rem;">Mã giảm giá (Coupon)</label>
+                            <div class="d-flex gap-2">
+                                <input type="text" class="form-input" id="CouponCode" name="CouponCode" placeholder="Nhập mã (Ví dụ: WELCOME10)" />
+                                <button type="button" class="btn-leafy btn-outline btn-sm" onclick="alert('Tính năng áp mã sẽ được Thành viên 3 tự lập trình bằng AJAX/API!')">Áp dụng</button>
+                            </div>
+                        </div>
+
+                        <hr style="border-top: 1px dashed var(--border-light);" />
+
+                        <div class="d-flex justify-content-between mb-2" style="font-size: 0.95rem; color: var(--text-secondary);">
+                            <span>Tạm tính</span>
+                            <span style="font-weight:600;">@string.Format("{0:N0}₫", total)</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2" style="font-size: 0.95rem; color: var(--text-secondary);">
+                            <span>Giảm giá</span>
+                            <span style="font-weight:600; color: var(--primary);">-0₫</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3" style="font-size: 0.95rem; color: var(--text-secondary);">
+                            <span>Phí vận chuyển</span>
+                            <span style="font-weight:600;">@string.Format("{0:N0}₫", shippingFee)</span>
+                        </div>
+
+                        <hr style="border-top: 1px solid var(--border-light);" />
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <span style="font-weight: 700; color: var(--text-dark); font-size:1.1rem;">Tổng thanh toán</span>
+                            <span style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">
+                                @string.Format("{0:N0}₫", total + shippingFee)
+                            </span>
+                        </div>
+
+                        <button type="submit" class="btn-leafy btn-primary btn-block btn-lg text-center" style="display: block; width: 100%;">
+                            <i class="fas fa-check-circle me-1"></i> Xác nhận Đặt hàng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>

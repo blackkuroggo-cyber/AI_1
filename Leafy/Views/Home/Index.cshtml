@@ -1,0 +1,124 @@
+@* THÀNH VIÊN 2: Trang chủ Leafy — Hero, Danh mục, Sản phẩm nổi bật *@
+@{
+    ViewData["Title"] = "Trang chủ";
+    var categories = ViewBag.Categories as List<Leafy.Models.Category> ?? new List<Leafy.Models.Category>();
+    var featuredProducts = ViewBag.FeaturedProducts as List<Leafy.Models.Product> ?? new List<Leafy.Models.Product>();
+    int totalProducts = ViewBag.TotalProducts ?? 0;
+    int totalCategories = ViewBag.TotalCategories ?? 0;
+}
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7 hero-content">
+                <h1>Mang <span>Thiên Nhiên</span><br />Đến Không Gian<br />Sống Của Bạn</h1>
+                <p>Khám phá bộ sưu tập cây cảnh đa dạng từ cây để bàn, cây treo đến terrarium — tất cả được chăm sóc tỉ mỉ và giao tận nhà.</p>
+                <div>
+                    <a asp-controller="Home" asp-action="Products" class="btn-leafy btn-primary btn-lg" style="background:white;color:var(--primary-dark);">
+                        <i class="fas fa-leaf"></i> Khám phá ngay
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span class="stat-num">@totalProducts+</span>
+                        <span class="stat-label">Loại cây</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="stat-num">@totalCategories</span>
+                        <span class="stat-label">Danh mục</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="stat-num">5K+</span>
+                        <span class="stat-label">Khách hàng</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block" style="font-size:12rem;position:relative;z-index:2;">
+                🌱
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DANH MỤC -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Danh mục cây cảnh</h2>
+        <p class="section-subtitle">Chọn loại cây phù hợp với không gian của bạn</p>
+        <div class="category-row">
+            <a asp-controller="Home" asp-action="Products" class="category-chip active">🌿 Tất cả</a>
+            @foreach (var cat in categories)
+            {
+                <a asp-controller="Home" asp-action="Products" asp-route-categoryId="@cat.CategoryId" class="category-chip">@cat.Name</a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- SẢN PHẨM NỔI BẬT -->
+<section class="section" style="background:var(--accent-light);padding:4rem 0;">
+    <div class="container">
+        <h2 class="section-title">Sản phẩm nổi bật ⭐</h2>
+        <p class="section-subtitle">Những cây cảnh được yêu thích nhất tại Leafy</p>
+        <div class="products-grid">
+            @foreach (var product in featuredProducts)
+            {
+                var mainImage = product.ProductImages?.FirstOrDefault(i => i.IsMain);
+                var minVariant = product.ProductVariants?.Where(v => v.IsActive).OrderBy(v => v.Price).FirstOrDefault();
+                var hasDiscount = minVariant?.DiscountPrice != null;
+                <div class="product-card slide-up">
+                    <div class="product-card-img">
+                        @if (hasDiscount)
+                        {
+                            <span class="product-badge badge-sale">Giảm giá</span>
+                        }
+                        else if (product.IsFeatured)
+                        {
+                            <span class="product-badge badge-featured">Hot</span>
+                        }
+                        <span style="font-size:4rem;">🌿</span>
+                    </div>
+                    <div class="product-card-body">
+                        <span class="product-category">@product.Category?.Name</span>
+                        <h3>@product.Name</h3>
+                        <div class="product-meta">
+                            @if (!string.IsNullOrEmpty(product.CareLevel))
+                            {
+                                <span><i class="fas fa-seedling"></i> @product.CareLevel</span>
+                            }
+                        </div>
+                        <div class="product-price-row">
+                            <span class="product-price">
+                                @if (minVariant != null)
+                                {
+                                    if (hasDiscount)
+                                    {
+                                        @string.Format("{0:N0}₫", minVariant.DiscountPrice)
+                                        <span class="old-price">@string.Format("{0:N0}₫", minVariant.Price)</span>
+                                    }
+                                    else
+                                    {
+                                        @string.Format("{0:N0}₫", minVariant.Price)
+                                    }
+                                }
+                                else
+                                {
+                                    @string.Format("{0:N0}₫", product.BasePrice)
+                                }
+                            </span>
+                            <a asp-controller="Home" asp-action="ProductDetail" asp-route-id="@product.ProductId" class="product-add-btn" title="Xem chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-4">
+            <a asp-controller="Home" asp-action="Products" class="btn-leafy btn-outline btn-lg">
+                Xem tất cả sản phẩm <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>

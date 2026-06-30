@@ -1,0 +1,132 @@
+@* THÀNH VIÊN 2: Chi tiết sản phẩm *@
+@model Leafy.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+    var variants = Model.ProductVariants?.Where(v => v.IsActive).OrderBy(v => v.Price).ToList() ?? new List<Leafy.Models.ProductVariant>();
+    var detail = Model.PlantDetail;
+    var reviews = Model.Reviews?.Where(r => r.IsApproved).ToList() ?? new List<Leafy.Models.Review>();
+}
+
+<section class="section" style="padding-top:2rem;">
+    <div class="container">
+        <nav aria-label="breadcrumb" style="margin-bottom:1.5rem;">
+            <ol class="breadcrumb" style="background:transparent;padding:0;">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Products">Cây cảnh</a></li>
+                <li class="breadcrumb-item active">@Model.Name</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <!-- Product Image -->
+            <div class="col-lg-5 mb-4">
+                <div style="background:var(--accent-light);border-radius:var(--radius-xl);height:400px;display:flex;align-items:center;justify-content:center;font-size:8rem;">
+                    🌿
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="col-lg-7">
+                <span class="product-category" style="font-size:0.85rem;">@Model.Category?.Name</span>
+                <h1 style="font-size:2rem;font-weight:800;margin:0.5rem 0;">@Model.Name</h1>
+                <p style="color:var(--text-muted);line-height:1.8;">@Model.Description</p>
+
+                @if (variants.Any())
+                {
+                    var first = variants.First();
+                    <div style="margin:1.5rem 0;">
+                        <span style="font-size:2rem;font-weight:800;color:var(--primary);">
+                            @string.Format("{0:N0}₫", first.DiscountPrice ?? first.Price)
+                        </span>
+                        @if (first.DiscountPrice.HasValue)
+                        {
+                            <span class="old-price" style="font-size:1.2rem;">@string.Format("{0:N0}₫", first.Price)</span>
+                        }
+                    </div>
+
+                    <div style="margin-bottom:1.5rem;">
+                        <h4 style="font-size:0.9rem;font-weight:600;margin-bottom:0.5rem;">Phân loại:</h4>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var v in variants)
+                            {
+                                <span class="category-chip" style="font-size:0.82rem;">@v.SKU — @string.Format("{0:N0}₫", v.DiscountPrice ?? v.Price)</span>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div style="margin:1.5rem 0;">
+                        <span style="font-size:2rem;font-weight:800;color:var(--primary);">@string.Format("{0:N0}₫", Model.BasePrice)</span>
+                    </div>
+                }
+
+                @if (variants.Any())
+                {
+                    <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                        <input type="hidden" name="variantId" value="@variants.First().VariantId" />
+                        <input type="hidden" name="quantity" value="1" />
+                        <button type="submit" class="btn-leafy btn-primary btn-lg">
+                            <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
+                        </button>
+                    </form>
+                }
+
+                <!-- Plant Detail -->
+                @if (detail != null)
+                {
+                    <div style="margin-top:2rem;padding:1.5rem;background:var(--accent-light);border-radius:var(--radius-lg);">
+                        <h4 style="font-weight:700;margin-bottom:1rem;">🌱 Thông tin chăm sóc</h4>
+                        <div class="row" style="font-size:0.9rem;">
+                            @if (!string.IsNullOrEmpty(detail.LightRequirement))
+                            {
+                                <div class="col-6 mb-2"><strong>☀️ Ánh sáng:</strong> @detail.LightRequirement</div>
+                            }
+                            @if (!string.IsNullOrEmpty(detail.WaterFrequency))
+                            {
+                                <div class="col-6 mb-2"><strong>💧 Tưới nước:</strong> @detail.WaterFrequency</div>
+                            }
+                            @if (!string.IsNullOrEmpty(detail.Temperature))
+                            {
+                                <div class="col-6 mb-2"><strong>🌡️ Nhiệt độ:</strong> @detail.Temperature</div>
+                            }
+                            @if (!string.IsNullOrEmpty(detail.HumidityLevel))
+                            {
+                                <div class="col-6 mb-2"><strong>💨 Độ ẩm:</strong> @detail.HumidityLevel</div>
+                            }
+                            @if (!string.IsNullOrEmpty(detail.ScientificName))
+                            {
+                                <div class="col-6 mb-2"><strong>🔬 Tên KH:</strong> <em>@detail.ScientificName</em></div>
+                            }
+                            @if (!string.IsNullOrEmpty(detail.Origin))
+                            {
+                                <div class="col-6 mb-2"><strong>🌍 Xuất xứ:</strong> @detail.Origin</div>
+                            }
+                            <div class="col-6 mb-2"><strong>🐾 An toàn thú cưng:</strong> @(detail.IsPetFriendly ? "Có ✅" : "Không ❌")</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Reviews -->
+        @if (reviews.Any())
+        {
+            <div style="margin-top:3rem;">
+                <h3 style="font-weight:700;">💬 Đánh giá (@reviews.Count)</h3>
+                @foreach (var review in reviews)
+                {
+                    <div style="background:var(--bg-white);border-radius:var(--radius-md);padding:1.2rem;margin-bottom:1rem;border:1px solid var(--border-light);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>@review.User?.FullName</strong>
+                            <span style="color:var(--gold);font-size:0.9rem;">
+                                @for (int i = 0; i < (int)review.Rating; i++) { <text>⭐</text> }
+                            </span>
+                        </div>
+                        <p style="margin:0;color:var(--text-secondary);">@review.Comment</p>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

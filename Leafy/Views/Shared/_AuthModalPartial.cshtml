@@ -1,0 +1,92 @@
+<!-- ============================================================
+     THÀNH VIÊN 1: Auth Modal — Đăng nhập / Đăng ký / Quên mật khẩu
+     Popup Modal hiện lên khi nhấn "Đăng nhập" trên Navbar
+     ============================================================ -->
+
+<div class="auth-overlay" id="authOverlay">
+    <div class="auth-modal">
+        <button class="auth-close-btn" onclick="closeAuthModal()">&times;</button>
+
+        <div class="auth-modal-header">
+            <h2 id="authTitle">Chào mừng đến Leafy 🌿</h2>
+            <p id="authSubtitle">Đăng nhập để trải nghiệm mua sắm tuyệt vời</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchAuthTab('login')">Đăng nhập</button>
+            <button class="auth-tab" onclick="switchAuthTab('register')">Đăng ký</button>
+        </div>
+
+        <div class="auth-form-container">
+            <!-- Message Area -->
+            <div class="auth-msg" id="authMsg"></div>
+
+            <!-- LOGIN FORM -->
+            <form class="auth-form active" id="loginForm" onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" name="Email" placeholder="email@example.com" required />
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Mật khẩu</label>
+                    <input type="password" class="form-input" id="loginPassword" name="Password" placeholder="••••••••" required />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <label style="font-size:0.85rem;color:var(--text-muted);">
+                        <input type="checkbox" name="RememberMe" /> Ghi nhớ
+                    </label>
+                    <a href="#" onclick="switchAuthTab('forgot')" style="font-size:0.85rem;">Quên mật khẩu?</a>
+                </div>
+                <button type="submit" class="btn-leafy btn-primary btn-block btn-lg" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                </button>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form class="auth-form" id="registerForm" onsubmit="return handleRegister(event)">
+                <div class="form-group">
+                    <label for="regName">Họ và tên</label>
+                    <input type="text" class="form-input" id="regName" name="FullName" placeholder="Nguyễn Văn A" required />
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" class="form-input" id="regEmail" name="Email" placeholder="email@example.com" required />
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Số điện thoại</label>
+                    <input type="tel" class="form-input" id="regPhone" name="PhoneNumber" placeholder="0901234567" />
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Mật khẩu</label>
+                    <input type="password" class="form-input" id="regPassword" name="Password" placeholder="Tối thiểu 6 ký tự" required minlength="6" />
+                </div>
+                <div class="form-group">
+                    <label for="regConfirm">Xác nhận mật khẩu</label>
+                    <input type="password" class="form-input" id="regConfirm" name="ConfirmPassword" placeholder="Nhập lại mật khẩu" required />
+                </div>
+                <button type="submit" class="btn-leafy btn-primary btn-block btn-lg" id="registerBtn">
+                    <i class="fas fa-user-plus"></i> Đăng ký tài khoản
+                </button>
+            </form>
+
+            <!-- FORGOT PASSWORD FORM -->
+            <form class="auth-form" id="forgotForm" onsubmit="return handleForgotPassword(event)">
+                <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+                    Nhập email đã đăng ký, chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu.
+                </p>
+                <div class="form-group">
+                    <label for="forgotEmail">Email</label>
+                    <input type="email" class="form-input" id="forgotEmail" name="Email" placeholder="email@example.com" required />
+                </div>
+                <button type="submit" class="btn-leafy btn-primary btn-block btn-lg">
+                    <i class="fas fa-paper-plane"></i> Gửi yêu cầu
+                </button>
+                <div class="auth-divider">hoặc</div>
+                <button type="button" class="btn-leafy btn-outline btn-block" onclick="switchAuthTab('login')">
+                    <i class="fas fa-arrow-left"></i> Quay lại đăng nhập
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

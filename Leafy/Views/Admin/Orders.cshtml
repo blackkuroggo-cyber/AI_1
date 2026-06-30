@@ -1,0 +1,120 @@
+@model List<Leafy.Models.Order>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    ViewData["IsAdminPage"] = true;
+}
+
+<div style="display: flex; min-height: 100vh;">
+    <!-- SIDEBAR -->
+    <div style="width: 260px; background: var(--primary-dark); color: white; padding: 2rem 1.5rem; display: flex; flex-direction: column;">
+        <h3 class="mb-4" style="font-weight: 800; display:flex; align-items:center;">
+            <span class="me-2">🌿</span> Leafy Admin
+        </h3>
+        
+        <ul class="nav flex-column mb-auto" style="gap: 0.5rem;">
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Index" class="nav-link text-white" style="padding: 0.75rem 1rem; opacity: 0.85; display: block; border-radius: var(--radius-md);">
+                    <i class="fas fa-chart-line me-2"></i> Tổng quan
+                </a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Categories" class="nav-link text-white" style="padding: 0.75rem 1rem; opacity: 0.85; display: block; border-radius: var(--radius-md);">
+                    <i class="fas fa-tags me-2"></i> Danh mục
+                </a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Products" class="nav-link text-white" style="padding: 0.75rem 1rem; opacity: 0.85; display: block; border-radius: var(--radius-md);">
+                    <i class="fas fa-leaf me-2"></i> Sản phẩm
+                </a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Orders" class="nav-link text-white active" style="background: rgba(255,255,255,0.15); border-radius: var(--radius-md); padding: 0.75rem 1rem; font-weight:600;">
+                    <i class="fas fa-shopping-cart me-2"></i> Đơn hàng
+                </a>
+            </li>
+        </ul>
+
+        <hr style="border-top: 1px solid rgba(255,255,255,0.2);" />
+        
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light btn-sm text-start" style="border-radius: var(--radius-md); display: block;">
+            <i class="fas fa-arrow-left me-1"></i> Quay về Shop
+        </a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div style="flex: 1; background: var(--bg-light); padding: 2rem 3rem; overflow-y: auto;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 style="font-weight: 800; font-size: 1.8rem; margin: 0; color: var(--text-dark);">Quản lý Đơn hàng</h1>
+                <p class="text-muted" style="margin: 0; font-size: 0.9rem;">Xem và cập nhật trạng thái giao hàng, duyệt các hóa đơn đặt mua cây từ khách hàng.</p>
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TODO: THÀNH VIÊN 4 - Tự lập trình logic quản lý Đơn hàng:
+             1. Cập nhật Trạng thái đơn hàng (Pending -> Shipping -> Delivered / Cancelled)
+             và ghi nhận lịch sử vào bảng [OrderStatusHistory].
+             2. Xem chi tiết đơn hàng (Modal hiển thị danh sách OrderDetails của đơn đó).
+             ================================================================================= -->
+
+        <div style="background: white; border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+            <div class="table-responsive">
+                <table class="table align-middle" style="font-size: 0.9rem; margin-bottom: 0;">
+                    <thead>
+                        <tr style="color: var(--text-muted); border-bottom: 2px solid var(--border-light);">
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Địa chỉ nhận</th>
+                            <th>Ngày mua</th>
+                            <th>Số tiền</th>
+                            <th>Thanh toán</th>
+                            <th style="text-align: center;">Trạng thái</th>
+                            <th style="text-align: right; width: 120px;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td style="font-weight: 700; color: var(--primary-dark);">@order.OrderCode</td>
+                                    <td>
+                                        <div>
+                                            <div style="font-weight: 700; color: var(--text-dark);">@order.ReceiverName</div>
+                                            <small class="text-muted"><i class="fas fa-phone-alt" style="font-size:0.75rem;"></i> @order.PhoneNumber</small>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted" style="max-width: 250px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" title="@order.ShippingAddress">@order.ShippingAddress</td>
+                                    <td>@order.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td style="font-weight: 700;">@string.Format("{0:N0}₫", order.FinalAmount)</td>
+                                    <td>
+                                        <span class="badge @(order.PaymentStatus == "Paid" ? "bg-success" : "bg-warning text-dark")">
+                                            @(order.PaymentStatus == "Paid" ? "Đã thanh toán" : "Chưa thanh toán")
+                                        </span>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <span class="badge @(order.Status == "Delivered" ? "bg-success" : (order.Status == "Pending" ? "bg-warning text-dark" : "bg-secondary"))">
+                                            @order.Status
+                                        </span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="alert('Tính năng cập nhật trạng thái đơn hàng và ghi log lịch sử đang chờ Thành viên 4 code!')" title="Cập nhật trạng thái">
+                                            <i class="fas fa-sync-alt"></i> Cập nhật
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted" style="padding: 2rem 0;">Không có đơn hàng nào tồn tại.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

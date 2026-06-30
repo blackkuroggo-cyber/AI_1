@@ -1,0 +1,1630 @@
+﻿LEAFY— Plant Shop
+SQL Server · Tài liệu thiết kế bảng & kiểu dữ liệu
+30 bảng 
+
+1: SẢN PHẨM & VARIANT
+Category
+Bảng: Category
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+CategoryId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+Name
+NVARCHAR(100)
+NOT NULL
+
+
+Description
+NVARCHAR(500)
+NULL
+
+
+ImageUrl
+NVARCHAR(500)
+NULL
+
+
+IsActive
+BIT
+NOT NULL
+
+DEFAULT 1
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+Supplier
+Bảng: Supplier
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+SupplierId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+Name
+NVARCHAR(200)
+NOT NULL
+
+
+ContactEmail
+NVARCHAR(150)
+NULL
+
+
+PhoneNumber
+VARCHAR(15)
+NULL
+
+
+Address
+NVARCHAR(500)
+NULL
+
+
+IsActive
+BIT
+NOT NULL
+
+DEFAULT 1
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+Product
+Bảng: Product
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+ProductId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+CategoryId
+INT
+NOT NULL
+FK
+→ Category
+SupplierId
+INT
+NULL
+FK
+→ Supplier
+Name
+NVARCHAR(200)
+NOT NULL
+
+
+Description
+NVARCHAR(MAX)
+NULL
+
+
+BasePrice
+DECIMAL(18,0)
+NOT NULL
+
+VND, >= 0
+Slug
+NVARCHAR(220)
+NOT NULL UNIQUE
+
+SEO URL
+CareLevel
+NVARCHAR(50)
+NULL
+
+Easy|Medium|Hard
+IsActive
+BIT
+NOT NULL
+
+DEFAULT 1
+IsFeatured
+BIT
+NOT NULL
+
+DEFAULT 0
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+UpdatedAt
+DATETIME2(7)
+NULL
+
+
+
+PlantDetail  ⭐ gộp Biology + Dimension + Origin
+Bảng: PlantDetail  ⭐ gộp Biology + Dimension + Origin
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+PlantDetailId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+ProductId
+INT
+NOT NULL UNIQUE
+FK
+→ Product (1-1)
+-- Sinh học --
+
+
+
+
+LightRequirement
+NVARCHAR(100)
+NULL
+
+Low|Medium|High|Direct
+WaterFrequency
+NVARCHAR(100)
+NULL
+
+Daily|Weekly|...
+SoilType
+NVARCHAR(100)
+NULL
+
+
+HumidityLevel
+NVARCHAR(50)
+NULL
+
+Low|Medium|High
+Temperature
+NVARCHAR(50)
+NULL
+
+15-30°C
+FertilizerType
+NVARCHAR(100)
+NULL
+
+
+FertilizerFreq
+NVARCHAR(100)
+NULL
+
+
+IsToxic
+BIT
+NOT NULL
+
+DEFAULT 0
+IsPetFriendly
+BIT
+NOT NULL
+
+DEFAULT 1
+-- Nguồn gốc --
+
+
+
+
+NativeName
+NVARCHAR(200)
+NULL
+
+
+ScientificName
+NVARCHAR(200)
+NULL
+
+
+Family
+NVARCHAR(100)
+NULL
+
+
+Origin
+NVARCHAR(100)
+NULL
+
+
+GrowingSeason
+NVARCHAR(100)
+NULL
+
+
+FloweringSeason
+NVARCHAR(100)
+NULL
+
+
+Lifespan
+NVARCHAR(50)
+NULL
+
+
+GrowthRate
+NVARCHAR(50)
+NULL
+
+Slow|Medium|Fast
+-- Kích thước --
+
+
+
+
+HeightMin
+DECIMAL(5,1)
+NULL
+
+cm
+HeightMax
+DECIMAL(5,1)
+NULL
+
+cm
+PotDiameter
+DECIMAL(5,1)
+NULL
+
+cm
+WeightKg
+DECIMAL(5,2)
+NULL
+
+kg
+PotMaterial
+NVARCHAR(100)
+NULL
+
+Ceramic|Plastic|...
+PotColor
+NVARCHAR(50)
+NULL
+
+
+
+Tag
+Bảng: Tag
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+TagId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+Name
+NVARCHAR(50)
+NOT NULL UNIQUE
+
+
+Slug
+NVARCHAR(60)
+NOT NULL UNIQUE
+
+SEO
+Color
+VARCHAR(7)
+NULL
+
+#RRGGBB
+
+ProductTag
+Bảng: ProductTag
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+Id
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+ProductId
+INT
+NOT NULL
+FK
+→ Product
+TagId
+INT
+NOT NULL
+FK
+→ Tag
+
+VariantAttribute
+Bảng: VariantAttribute
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+AttributeId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+Name
+NVARCHAR(100)
+NOT NULL UNIQUE
+
+e.g. size, color
+DisplayName
+NVARCHAR(100)
+NOT NULL
+
+
+DisplayOrder
+INT
+NOT NULL
+
+DEFAULT 0
+
+VariantAttributeValue
+Bảng: VariantAttributeValue
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+ValueId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+AttributeId
+INT
+NOT NULL
+FK
+→ VariantAttribute
+Value
+NVARCHAR(100)
+NOT NULL
+
+
+DisplayValue
+NVARCHAR(100)
+NOT NULL
+
+
+ColorHex
+VARCHAR(7)
+NULL
+
+#RRGGBB
+DisplayOrder
+INT
+NOT NULL
+
+DEFAULT 0
+
+ProductVariant
+Bảng: ProductVariant
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+VariantId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+ProductId
+INT
+NOT NULL
+FK
+→ Product
+SKU
+VARCHAR(50)
+NOT NULL UNIQUE
+
+
+Price
+DECIMAL(18,0)
+NOT NULL
+
+VND >= 0
+DiscountPrice
+DECIMAL(18,0)
+NULL
+
+NULL = không giảm
+ImageUrl
+NVARCHAR(500)
+NULL
+
+
+IsActive
+BIT
+NOT NULL
+
+DEFAULT 1
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+ProductVariantValue
+Bảng: ProductVariantValue
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+VariantValueId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+VariantId
+INT
+NOT NULL
+FK
+→ ProductVariant
+AttributeId
+INT
+NOT NULL
+FK
+→ VariantAttribute
+ValueId
+INT
+NOT NULL
+FK
+→ VariantAttributeValue
+
+ProductImage
+Bảng: ProductImage
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+ProductImageId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+ProductId
+INT
+NOT NULL
+FK
+→ Product
+VariantId
+INT
+NULL
+FK
+→ ProductVariant (NULL = ảnh chung)
+ImageUrl
+NVARCHAR(500)
+NOT NULL
+
+
+IsMain
+BIT
+NOT NULL
+
+DEFAULT 0
+DisplayOrder
+INT
+NOT NULL
+
+DEFAULT 0
+
+
+2: NGƯỜI DÙNG & GIỎ HÀNG
+User  (ASP.NET Identity)
+Bảng: User  (ASP.NET Identity)
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+Id
+NVARCHAR(450)
+NOT NULL
+PK
+ASP.NET Identity
+FullName
+NVARCHAR(200)
+NOT NULL
+
+
+Email
+NVARCHAR(150)
+NOT NULL UNIQUE
+
+
+PhoneNumber
+VARCHAR(15)
+NULL
+
+
+AvatarUrl
+NVARCHAR(500)
+NULL
+
+
+Role
+NVARCHAR(50)
+NOT NULL
+
+Admin|Staff|Customer
+IsActive
+BIT
+NOT NULL
+
+DEFAULT 1
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+UpdatedAt
+DATETIME2(7)
+NULL
+
+
+
+UserAddress 
+Bảng: UserAddress  ⭐ bảng mới
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+AddressId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+UserId
+NVARCHAR(450)
+NOT NULL
+FK
+→ User
+ReceiverName
+NVARCHAR(200)
+NOT NULL
+
+
+PhoneNumber
+VARCHAR(15)
+NOT NULL
+
+
+Province
+NVARCHAR(100)
+NOT NULL
+
+
+District
+NVARCHAR(100)
+NOT NULL
+
+
+Ward
+NVARCHAR(100)
+NOT NULL
+
+
+Street
+NVARCHAR(300)
+NULL
+
+
+IsDefault
+BIT
+NOT NULL
+
+DEFAULT 0
+IsDeleted
+BIT
+NOT NULL
+
+DEFAULT 0 (soft delete)
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+Cart
+Bảng: Cart
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+CartId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+UserId
+NVARCHAR(450)
+NOT NULL UNIQUE
+FK
+→ User (1-1)
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+UpdatedAt
+DATETIME2(7)
+NULL
+
+
+
+CartItem
+Bảng: CartItem
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+CartItemId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+CartId
+INT
+NOT NULL
+FK
+→ Cart
+VariantId
+INT
+NOT NULL
+FK
+→ ProductVariant
+Quantity
+INT
+NOT NULL
+
+CHECK (Quantity > 0)
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+Review
+Bảng: Review
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+ReviewId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+ProductId
+INT
+NOT NULL
+FK
+→ Product
+VariantId
+INT
+NULL
+FK
+→ ProductVariant
+UserId
+NVARCHAR(450)
+NOT NULL
+FK
+→ User
+OrderDetailId
+INT
+NOT NULL
+FK
+→ OrderDetail ⭐ chống review ảo
+Rating
+DECIMAL(3,1)
+NOT NULL
+
+CHECK (1.0 ~ 5.0)
+Comment
+NVARCHAR(1000)
+NULL
+
+
+ImageUrl
+NVARCHAR(500)
+NULL
+
+
+IsApproved
+BIT
+NOT NULL
+
+DEFAULT 0
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+
+ 3: ĐƠN HÀNG & THANH TOÁN
+Order
+Bảng: Order
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+OrderId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+UserId
+NVARCHAR(450)
+NOT NULL
+FK
+→ User
+AddressId
+INT
+NULL
+FK
+→ UserAddress ⭐
+CouponId
+INT
+NULL
+FK
+→ Coupon
+PromotionId
+INT
+NULL
+FK
+→ Promotion
+OrderCode
+VARCHAR(20)
+NOT NULL UNIQUE
+
+VD: ORD-20240001
+TotalAmount
+DECIMAL(18,0)
+NOT NULL
+
+Tổng trước giảm (VND)
+DiscountAmount
+DECIMAL(18,0)
+NOT NULL
+
+DEFAULT 0
+ShippingFee
+DECIMAL(18,0)
+NOT NULL
+
+DEFAULT 0 ⭐
+FinalAmount
+DECIMAL(18,0)
+NOT NULL
+
+AS (TotalAmount - DiscountAmount + ShippingFee)
+ShippingAddress
+NVARCHAR(500)
+NOT NULL
+
+Snapshot địa chỉ lúc đặt
+PhoneNumber
+VARCHAR(15)
+NOT NULL
+
+
+ReceiverName
+NVARCHAR(200)
+NOT NULL
+
+
+Status
+NVARCHAR(50)
+NOT NULL
+
+Pending|Confirmed|Shipping|Delivered|Cancelled
+PaymentMethod
+NVARCHAR(50)
+NOT NULL
+
+COD|VNPay|MoMo|ZaloPay
+PaymentStatus
+NVARCHAR(50)
+NOT NULL
+
+Unpaid|Paid|Refunded
+ShippingProvider
+NVARCHAR(100)
+NULL
+
+GHN|GHTK|VNPost
+ShippingCode
+VARCHAR(50)
+NULL
+
+Mã vận đơn
+Note
+NVARCHAR(500)
+NULL
+
+
+OrderDate
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+UpdatedAt
+DATETIME2(7)
+NULL
+
+
+
+OrderDetail
+Bảng: OrderDetail
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+OrderDetailId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+OrderId
+INT
+NOT NULL
+FK
+→ Order
+VariantId
+INT
+NOT NULL
+FK
+→ ProductVariant
+Quantity
+INT
+NOT NULL
+
+CHECK (Quantity > 0)
+UnitPrice
+DECIMAL(18,0)
+NOT NULL
+
+Snapshot giá lúc mua
+DiscountPrice
+DECIMAL(18,0)
+NULL
+
+Snapshot giá giảm
+SubTotal
+DECIMAL(18,0)
+NOT NULL
+
+AS (Quantity * ISNULL(DiscountPrice, UnitPrice))
+
+OrderStatusHistory
+Bảng: OrderStatusHistory
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+Id
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+OrderId
+INT
+NOT NULL
+FK
+→ Order
+Status
+NVARCHAR(50)
+NOT NULL
+
+
+Note
+NVARCHAR(500)
+NULL
+
+
+ChangedBy
+NVARCHAR(450)
+NOT NULL
+FK
+→ User
+ChangedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+Payment 
+Bảng: Payment  
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+PaymentId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+OrderId
+INT
+NOT NULL
+FK
+→ Order
+Method
+NVARCHAR(50)
+NOT NULL
+
+COD|VNPay|MoMo|ZaloPay
+Status
+NVARCHAR(50)
+NOT NULL
+
+Pending|Success|Failed|Refunded
+Amount
+DECIMAL(18,0)
+NOT NULL
+
+VND
+TransactionId
+NVARCHAR(100)
+NULL
+
+Mã GD từ cổng thanh toán
+GatewayResponse
+NVARCHAR(MAX)
+NULL
+
+JSON raw response
+PaidAt
+DATETIME2(7)
+NULL
+
+
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+
+ 4: KHO HÀNG
+Depot
+Bảng: Depot
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+DepotId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+Name
+NVARCHAR(200)
+NOT NULL
+
+
+Address
+NVARCHAR(500)
+NULL
+
+
+PhoneNumber
+VARCHAR(15)
+NULL
+
+
+ManagerName
+NVARCHAR(200)
+NULL
+
+
+IsActive
+BIT
+NOT NULL
+
+DEFAULT 1
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+DepotStock
+Bảng: DepotStock
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+DepotStockId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+DepotId
+INT
+NOT NULL
+FK
+→ Depot
+VariantId
+INT
+NOT NULL
+FK
+→ ProductVariant
+StockQuantity
+INT
+NOT NULL
+
+DEFAULT 0, CHECK >= 0
+ReservedQty
+INT
+NOT NULL
+
+DEFAULT 0 (đang xử lý)
+AvailableQty
+AS (StockQuantity - ReservedQty)
+
+
+Computed column ⭐
+MinStockAlert
+INT
+NOT NULL
+
+DEFAULT 5
+UpdatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+StockLog
+Bảng: StockLog
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+StockLogId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+VariantId
+INT
+NOT NULL
+FK
+→ ProductVariant
+SupplierId
+INT
+NULL
+FK
+→ Supplier
+DepotId
+INT
+NOT NULL
+FK
+→ Depot
+OrderId
+INT
+NULL
+FK
+→ Order
+CreatedBy
+NVARCHAR(450)
+NULL
+FK
+→ User
+Type
+NVARCHAR(50)
+NOT NULL
+
+Import|Export|Adjust
+Quantity
+INT
+NOT NULL
+
+
+QuantityBefore
+INT
+NOT NULL
+
+
+QuantityAfter
+INT
+NOT NULL
+
+
+Note
+NVARCHAR(500)
+NULL
+
+
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+
+5: KHUYẾN MÃI
+Coupon
+Bảng: Coupon
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+CouponId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+Code
+VARCHAR(50)
+NOT NULL UNIQUE
+
+
+Description
+NVARCHAR(500)
+NULL
+
+
+DiscountType
+NVARCHAR(20)
+NOT NULL
+
+Percent|Amount
+DiscountValue
+DECIMAL(18,0)
+NOT NULL
+
+
+MinOrderAmount
+DECIMAL(18,0)
+NOT NULL
+
+DEFAULT 0
+MaxDiscountAmount
+DECIMAL(18,0)
+NULL
+
+Trần giảm (cho Percent)
+MaxUsage
+INT
+NULL
+
+NULL = không giới hạn
+CurrentUsage
+INT
+NOT NULL
+
+DEFAULT 0
+MaxUsagePerUser
+INT
+NOT NULL
+
+DEFAULT 1
+StartDate
+DATETIME2(7)
+NOT NULL
+
+
+EndDate
+DATETIME2(7)
+NOT NULL
+
+
+IsActive
+BIT
+NOT NULL
+
+DEFAULT 1
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+CouponUsage 
+Bảng: CouponUsage  ⭐ bảng mới
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+Id
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+CouponId
+INT
+NOT NULL
+FK
+→ Coupon
+UserId
+NVARCHAR(450)
+NOT NULL
+FK
+→ User
+OrderId
+INT
+NOT NULL
+FK
+→ Order
+UsedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+Promotion
+Bảng: Promotion
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+PromotionId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+Name
+NVARCHAR(200)
+NOT NULL
+
+
+Description
+NVARCHAR(500)
+NULL
+
+
+DiscountType
+NVARCHAR(20)
+NOT NULL
+
+Percent|Amount
+DiscountValue
+DECIMAL(18,0)
+NOT NULL
+
+
+MinOrderAmount
+DECIMAL(18,0)
+NOT NULL
+
+DEFAULT 0
+MaxDiscountAmount
+DECIMAL(18,0)
+NULL
+
+
+ApplyScope
+NVARCHAR(20)
+NOT NULL
+
+Product|Category|All
+Priority
+INT
+NOT NULL
+
+DEFAULT 0
+StartDate
+DATETIME2(7)
+NOT NULL
+
+
+EndDate
+DATETIME2(7)
+NOT NULL
+
+
+IsActive
+BIT
+NOT NULL
+
+DEFAULT 1
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+PromotionProduct
+Bảng: PromotionProduct
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+Id
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+PromotionId
+INT
+NOT NULL
+FK
+→ Promotion
+ProductId
+INT
+NOT NULL
+FK
+→ Product
+
+PromotionCategory
+Bảng: PromotionCategory
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+Id
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+PromotionId
+INT
+NOT NULL
+FK
+→ Promotion
+CategoryId
+INT
+NOT NULL
+FK
+→ Category
+
+
+6: HỆ THỐNG
+ActivityLog
+Bảng: ActivityLog
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+ActivityLogId
+BIGINT
+NOT NULL IDENTITY(1,1)
+PK
+
+AdminId
+NVARCHAR(450)
+NOT NULL
+FK
+→ User
+Action
+NVARCHAR(100)
+NOT NULL
+
+Create|Update|Delete|...
+EntityName
+NVARCHAR(100)
+NULL
+
+Tên bảng/entity
+EntityId
+INT
+NULL
+
+
+OldValue
+NVARCHAR(MAX)
+NULL
+
+JSON
+NewValue
+NVARCHAR(MAX)
+NULL
+
+JSON
+IpAddress
+VARCHAR(45)
+NULL
+
+IPv4 & IPv6
+UserAgent
+NVARCHAR(500)
+NULL
+
+
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+Notification
+Bảng: Notification
+Tên cột
+Kiểu SQL Server
+Ràng buộc
+Key
+Mặc định / Ghi chú
+NotificationId
+INT
+NOT NULL IDENTITY(1,1)
+PK
+
+UserId
+NVARCHAR(450)
+NULL
+FK
+→ User (NULL = broadcast)
+Title
+NVARCHAR(200)
+NOT NULL
+
+
+Message
+NVARCHAR(1000)
+NOT NULL
+
+
+Type
+NVARCHAR(50)
+NOT NULL
+
+Order|Stock|System|Promotion
+EntityName
+NVARCHAR(100)
+NULL
+
+
+EntityId
+INT
+NULL
+
+
+IsRead
+BIT
+NOT NULL
+
+DEFAULT 0
+CreatedAt
+DATETIME2(7)
+NOT NULL
+
+DEFAULT GETUTCDATE()
+
+Gợi ý Index quan trọng (Phụ cho sách)
+Bảng
+Tên Index
+Cột(s)
+Mục đích
+Product
+IX_Product_CategoryId
+CategoryId
+Lọc sản phẩm theo danh mục
+Product
+IX_Product_SupplierId
+SupplierId
+Lọc theo nhà cung cấp
+Product
+IX_Product_IsActive_IsFeatured
+IsActive, IsFeatured
+Trang chủ / featured
+ProductVariant
+UQ_ProductVariant_SKU
+SKU
+UNIQUE — tra cứu nhanh
+DepotStock
+IX_DepotStock_VariantId
+VariantId
+Tồn kho theo variant
+DepotStock
+UQ_DepotStock_Depot_Variant
+DepotId, VariantId
+UNIQUE composite
+Order
+IX_Order_UserId_Status
+UserId, Status
+Đơn hàng của user
+Order
+UQ_Order_OrderCode
+OrderCode
+UNIQUE — mã đơn
+Order
+IX_Order_CreatedAt
+CreatedAt DESC
+Sắp xếp theo ngày
+Review
+IX_Review_ProductId_IsApproved
+ProductId, IsApproved
+Hiển thị review
+StockLog
+IX_StockLog_VariantId_CreatedAt
+VariantId, CreatedAt DESC
+Lịch sử tồn kho
+ActivityLog
+IX_ActivityLog_AdminId_CreatedAt
+AdminId, CreatedAt DESC
+Log theo admin
+CouponUsage
+IX_CouponUsage_CouponId_UserId
+CouponId, UserId
+Kiểm tra MaxUsagePerUser
+UserAddress
+IX_UserAddress_UserId
+UserId
+Địa chỉ của user
+
+Tóm tắt kiểu dữ liệu sử dụng (Phụ cho sách)
+Kiểu SQL Server
+Kích thước
+Dùng cho
+INT
+4 bytes, -2.1B ~ 2.1B
+PK IDENTITY, FK, số lượng, thứ tự
+BIGINT
+8 bytes
+ActivityLogId (log lớn)
+DECIMAL(18,0)
+9 bytes
+Tiền VND — không dùng FLOAT/MONEY
+DECIMAL(18,2)
+9 bytes
+Giá trị cần 2 chữ số thập phân
+DECIMAL(5,1)
+5 bytes
+Kích thước (cm): HeightMin, PotDiameter
+DECIMAL(5,2)
+5 bytes
+Cân nặng (kg)
+DECIMAL(3,1)
+5 bytes
+Rating: 1.0 ~ 5.0
+NVARCHAR(n)
+2n bytes
+Văn bản Unicode (tên, mô tả, địa chỉ)
+NVARCHAR(MAX)
+Lên đến 2GB
+Description, OldValue/NewValue (JSON)
+VARCHAR(n)
+1n bytes
+Chuỗi ASCII: SKU, Code, PhoneNumber, IP
+BIT
+1 byte (nhóm 8)
+Cờ boolean: IsActive, IsFeatured, IsRead
+

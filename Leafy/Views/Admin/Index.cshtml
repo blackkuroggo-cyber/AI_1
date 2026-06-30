@@ -1,0 +1,143 @@
+@model List<Leafy.Models.Order>
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    ViewData["IsAdminPage"] = true; // Bỏ qua Header và Footer của Storefront
+}
+
+<div style="display: flex; min-height: 100vh;">
+    <!-- SIDEBAR -->
+    <div style="width: 260px; background: var(--primary-dark); color: white; padding: 2rem 1.5rem; display: flex; flex-direction: column;">
+        <h3 class="mb-4" style="font-weight: 800; display:flex; align-items:center;">
+            <span class="me-2">🌿</span> Leafy Admin
+        </h3>
+        
+        <ul class="nav flex-column mb-auto" style="gap: 0.5rem;">
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Index" class="nav-link text-white active" style="background: rgba(255,255,255,0.15); border-radius: var(--radius-md); padding: 0.75rem 1rem; font-weight:600;">
+                    <i class="fas fa-chart-line me-2"></i> Tổng quan
+                </a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Categories" class="nav-link text-white" style="padding: 0.75rem 1rem; opacity: 0.85; display: block; border-radius: var(--radius-md);">
+                    <i class="fas fa-tags me-2"></i> Danh mục
+                </a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Products" class="nav-link text-white" style="padding: 0.75rem 1rem; opacity: 0.85; display: block; border-radius: var(--radius-md);">
+                    <i class="fas fa-leaf me-2"></i> Sản phẩm
+                </a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Admin" asp-action="Orders" class="nav-link text-white" style="padding: 0.75rem 1rem; opacity: 0.85; display: block; border-radius: var(--radius-md);">
+                    <i class="fas fa-shopping-cart me-2"></i> Đơn hàng
+                </a>
+            </li>
+        </ul>
+
+        <hr style="border-top: 1px solid rgba(255,255,255,0.2);" />
+        
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light btn-sm text-start" style="border-radius: var(--radius-md); display: block;">
+            <i class="fas fa-arrow-left me-1"></i> Quay về Shop
+        </a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div style="flex: 1; background: var(--bg-light); padding: 2rem 3rem; overflow-y: auto;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 style="font-weight: 800; font-size: 1.8rem; margin: 0; color: var(--text-dark);">Bảng điều khiển</h1>
+                <p class="text-muted" style="margin: 0; font-size: 0.9rem;">Chào mừng quay trở lại trang quản lý Leafy.</p>
+            </div>
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                <i class="far fa-calendar-alt me-1"></i> Hôm nay: @DateTime.Now.ToString("dd/MM/yyyy")
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TODO: THÀNH VIÊN 4 - Hiển thị biểu đồ doanh thu bằng Chart.js (nếu cần) và thống kê động từ DB.
+             Dưới đây là phần khung giao diện HTML mẫu.
+             ================================================================================= -->
+
+        <!-- STATS CARDS -->
+        <div class="row mb-4" style="gap: 1.5rem; margin-right: 0; margin-left: 0; display: flex; flex-wrap: nowrap;">
+            <!-- Card 1 -->
+            <div class="col" style="background: white; border-radius: var(--radius-lg); padding: 1.5rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span style="font-size: 0.88rem; font-weight: 600; color: var(--text-muted);">Doanh thu (Tháng)</span>
+                    <span style="font-size: 1.5rem;">💵</span>
+                </div>
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin: 0;">@string.Format("{0:N0}₫", ViewBag.TotalRevenue)</h2>
+            </div>
+            <!-- Card 2 -->
+            <div class="col" style="background: white; border-radius: var(--radius-lg); padding: 1.5rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span style="font-size: 0.88rem; font-weight: 600; color: var(--text-muted);">Tổng đơn hàng</span>
+                    <span style="font-size: 1.5rem;">📦</span>
+                </div>
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-dark); margin: 0;">@ViewBag.TotalOrders</h2>
+            </div>
+            <!-- Card 3 -->
+            <div class="col" style="background: white; border-radius: var(--radius-lg); padding: 1.5rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span style="font-size: 0.88rem; font-weight: 600; color: var(--text-muted);">Số loại cây</span>
+                    <span style="font-size: 1.5rem;">🌱</span>
+                </div>
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-dark); margin: 0;">@ViewBag.TotalProducts</h2>
+            </div>
+            <!-- Card 4 -->
+            <div class="col" style="background: white; border-radius: var(--radius-lg); padding: 1.5rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span style="font-size: 0.88rem; font-weight: 600; color: var(--text-muted);">Danh mục</span>
+                    <span style="font-size: 1.5rem;">🏷️</span>
+                </div>
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-dark); margin: 0;">@ViewBag.TotalCategories</h2>
+            </div>
+        </div>
+
+        <!-- RECENT ORDERS TABLE -->
+        <div style="background: white; border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+            <h3 style="font-weight: 800; font-size: 1.2rem; color: var(--text-dark); margin-bottom: 1.2rem;">🛒 Đơn hàng gần đây</h3>
+            
+            <div class="table-responsive">
+                <table class="table align-middle" style="font-size: 0.9rem;">
+                    <thead>
+                        <tr style="color: var(--text-muted); border-bottom: 2px solid var(--border-light);">
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Phương thức</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td style="font-weight: 700; color: var(--primary-dark);">@order.OrderCode</td>
+                                    <td>@order.ReceiverName</td>
+                                    <td>@order.OrderDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td style="font-weight: 700;">@string.Format("{0:N0}₫", order.FinalAmount)</td>
+                                    <td>@order.PaymentMethod</td>
+                                    <td>
+                                        <span class="badge @(order.Status == "Delivered" ? "bg-success" : (order.Status == "Pending" ? "bg-warning text-dark" : "bg-secondary"))">
+                                            @order.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted" style="padding: 2rem 0;">Không có đơn hàng nào gần đây.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,98 @@
+@* THÀNH VIÊN 2: Danh sách sản phẩm với bộ lọc *@
+@model List<Leafy.Models.Product>
+@{
+    ViewData["Title"] = "Cây cảnh";
+    var categories = ViewBag.Categories as List<Leafy.Models.Category> ?? new List<Leafy.Models.Category>();
+    int? currentCategory = ViewBag.CurrentCategory;
+    string? currentSearch = ViewBag.CurrentSearch;
+}
+
+<section class="section" style="padding-top:2rem;">
+    <div class="container">
+        <h2 class="section-title">🌿 Tất cả cây cảnh</h2>
+        <p class="section-subtitle">Tìm kiếm cây cảnh yêu thích của bạn</p>
+
+        <!-- Bộ lọc -->
+        <div class="d-flex flex-wrap gap-2 justify-content-center mb-3">
+            <form asp-action="Products" method="get" class="d-flex gap-2 flex-wrap justify-content-center">
+                <input type="text" name="search" value="@currentSearch" placeholder="🔍 Tìm kiếm cây cảnh..." class="form-input" style="max-width:300px;" />
+                <select name="categoryId" class="form-input" style="max-width:200px;">
+                    <option value="">Tất cả danh mục</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.CategoryId" selected="@(currentCategory == cat.CategoryId)">@cat.Name</option>
+                    }
+                </select>
+                <select name="careLevel" class="form-input" style="max-width:160px;">
+                    <option value="">Mức chăm sóc</option>
+                    <option value="Easy">Dễ</option>
+                    <option value="Medium">Trung bình</option>
+                    <option value="Hard">Khó</option>
+                </select>
+                <button type="submit" class="btn-leafy btn-primary"><i class="fas fa-search"></i> Lọc</button>
+            </form>
+        </div>
+
+        <p class="text-muted text-center mb-4">Tìm thấy <strong>@Model.Count</strong> sản phẩm</p>
+
+        <!-- Product Grid -->
+        <div class="products-grid">
+            @foreach (var product in Model)
+            {
+                var minVariant = product.ProductVariants?.Where(v => v.IsActive).OrderBy(v => v.Price).FirstOrDefault();
+                var hasDiscount = minVariant?.DiscountPrice != null;
+                <div class="product-card slide-up">
+                    <div class="product-card-img">
+                        @if (hasDiscount)
+                        {
+                            <span class="product-badge badge-sale">Sale</span>
+                        }
+                        <span style="font-size:4rem;">🌿</span>
+                    </div>
+                    <div class="product-card-body">
+                        <span class="product-category">@product.Category?.Name</span>
+                        <h3>@product.Name</h3>
+                        <div class="product-meta">
+                            @if (!string.IsNullOrEmpty(product.CareLevel))
+                            {
+                                <span><i class="fas fa-seedling"></i> @product.CareLevel</span>
+                            }
+                        </div>
+                        <div class="product-price-row">
+                            <span class="product-price">
+                                @if (minVariant != null)
+                                {
+                                    if (hasDiscount)
+                                    {
+                                        @string.Format("{0:N0}₫", minVariant.DiscountPrice)
+                                        <span class="old-price">@string.Format("{0:N0}₫", minVariant.Price)</span>
+                                    }
+                                    else
+                                    {
+                                        @string.Format("{0:N0}₫", minVariant.Price)
+                                    }
+                                }
+                                else
+                                {
+                                    @string.Format("{0:N0}₫", product.BasePrice)
+                                }
+                            </span>
+                            <a asp-controller="Home" asp-action="ProductDetail" asp-route-id="@product.ProductId" class="product-add-btn" title="Xem chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <div style="font-size:4rem;margin-bottom:1rem;">🔍</div>
+                <h3>Không tìm thấy sản phẩm nào</h3>
+                <p class="text-muted">Hãy thử tìm kiếm với từ khóa khác</p>
+            </div>
+        }
+    </div>
+</section>

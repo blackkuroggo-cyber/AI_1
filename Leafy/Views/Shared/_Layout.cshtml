@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Leafy - Cửa hàng cây cảnh trực tuyến hàng đầu Việt Nam" />
+    <title>@ViewData["Title"] - Leafy Plant Shop</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (ViewData["HideNavbar"] == null)
+    {
+        <header>
+            <nav class="leafy-navbar">
+                <a class="nav-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-icon">🌿</span> Leafy
+                </a>
+                <ul class="nav-links">
+                    <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                    <li><a asp-controller="Home" asp-action="Products">Cây cảnh</a></li>
+                    <li><a asp-controller="Home" asp-action="About">Giới thiệu</a></li>
+                </ul>
+                <div class="nav-actions">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Cart" asp-action="Index" class="nav-cart-btn" title="Giỏ hàng">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span class="cart-badge" id="cartBadge">0</span>
+                        </a>
+                        <div class="dropdown">
+                            <button class="user-menu-btn dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> @User.Identity.Name
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="fas fa-tachometer-alt me-2"></i>Quản trị</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <button class="btn-leafy btn-primary btn-sm" onclick="openAuthModal('login')">
+                            <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                        </button>
+                    }
+                </div>
+            </nav>
+        </header>
+    }
+
+    @if (ViewData["IsAdminPage"] == null)
+    {
+        <main>
+            @RenderBody()
+        </main>
+
+        <!-- Footer -->
+        <footer class="leafy-footer">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <h4>🌿 Leafy</h4>
+                        <p style="font-size:0.9rem;">Cửa hàng cây cảnh trực tuyến hàng đầu Việt Nam. Mang thiên nhiên đến không gian sống của bạn.</p>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <h4>Liên kết</h4>
+                        <ul>
+                            <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                            <li><a asp-controller="Home" asp-action="Products">Sản phẩm</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h4>Hỗ trợ</h4>
+                        <ul>
+                            <li><a href="#">Chính sách đổi trả</a></li>
+                            <li><a href="#">Hướng dẫn chăm cây</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h4>Liên hệ</h4>
+                        <ul>
+                            <li><i class="fas fa-phone me-2"></i>0901 234 567</li>
+                            <li><i class="fas fa-envelope me-2"></i>hello@leafy.vn</li>
+                            <li><i class="fas fa-map-marker-alt me-2"></i>TP. Hồ Chí Minh</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    &copy; 2026 Leafy Plant Shop. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <!-- Auth Modal (Thành viên 1) -->
+    @await Html.PartialAsync("_AuthModalPartial")
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
